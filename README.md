@@ -28,7 +28,7 @@ On Android you don't even have to open the app. The home screen widget asks whet
 
 Take a photo of your plate. AI picks out the foods, then the app asks how much of each one you had, because a photo can't tell 100 g of rice from 200 g. You can also search for a food or add your own.
 
-Your daily target comes from your age, height, weight and how active you are, using the Mifflin-St Jeor formula. It never goes below 1,200 calories a day for women or 1,500 for men. On Android it can read the calories you burn from Health Connect as well.
+Your daily target comes from your age, height, weight and how active you are, using the Mifflin-St Jeor formula. If you want to lose weight, it won't cut you below 1,200 calories a day for women or 1,500 for men. On Android it can read the calories you burn from Health Connect as well.
 
 History adds up the week and tells you how far under or over you are.
 
