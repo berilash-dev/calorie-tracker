@@ -1,0 +1,30 @@
+# Publishes a finished Android build as a download that doesn't expire.
+# Run it from the Actions tab with the version and the .apk link from Expo.
+name: Publish the Android app
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 1.4.1
+        required: true
+      apk:
+        description: Link to the .apk from Expo
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the app and publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          APK: ${{ inputs.apk }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "The version should look like 1.4.1"; exit 1; }
+          [[ "$APK" == https://expo.dev/artifacts/eas/*.apk ]] || { echo "The link should be an .apk from expo.dev"; exit 1; }
+          curl --fail --location --output Calorie-Tracker.apk "$APK"
+          unzip -tq Calorie-Tracker.apk
+          gh release create "v$VERSION" Calorie-Tracker.apk --repo "$GITHUB_REPOSITORY" --title "Version $VERSION" \
+            --notes "Download Calorie-Tracker.apk on your Android phone and open it to install. If you already have the app, install this over it and your meals stay."

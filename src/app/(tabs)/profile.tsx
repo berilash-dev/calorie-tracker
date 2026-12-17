@@ -4,6 +4,7 @@ import { calculatePlan } from '@/calories';
 import { formatNumber as show } from '@/food';
 import { canReadActivity } from '@/health';
 import { canPinWidget } from '@/homeWidget';
+import { canGetAndroid, getAndroid } from '@/install';
 import { ListRow } from '@/ListRow';
 import { useGlide } from '@/motion';
 import { TabPage } from '@/Page';
@@ -38,6 +39,7 @@ export default function ProfileTab() {
         {canReadActivity ? <ListRow label="Activity" value={HEALTH[health]} onPress={() => router.push('/activity')} /> : null}
         <ListRow label="Appearance" value={LOOK[look]} onPress={() => router.push('/appearance')} />
         {canPinWidget ? <ListRow label="Home screen widget" onPress={() => router.push('/widget')} /> : null}
+        {canGetAndroid() ? <ListRow label="Get the Android app" onPress={getAndroid} /> : null}
       </View>
     </TabPage>
   );

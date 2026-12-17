@@ -1,4 +1,6 @@
-// Only the website needs adding to the home screen by hand. install.web.tsx has the real page.
-export const askToInstall = () => false;
-export function InstallPage(_: { onSkip: () => void }) { return null; }
+// The website introduces the app and offers it for Android. install.web.tsx has the real page.
+export const showWelcome = () => false;
+export const canGetAndroid = () => false;
+export function getAndroid() {}
+export function WelcomePage(_: { onSkip: () => void }) { return null; }
 export function keepData() {}

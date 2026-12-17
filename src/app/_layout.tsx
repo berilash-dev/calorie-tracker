@@ -9,7 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { askToInstall, InstallPage, keepData } from '@/install';
+import { keepData, showWelcome, WelcomePage } from '@/install';
 import { SavedNote } from '@/Saved';
 import { StoreProvider, useStoreStatus } from '@/store';
 import { f, LookProvider, themed, useLook } from '@/theme';
@@ -39,7 +39,7 @@ function Pages() {
   const { status, retry, store } = useStoreStatus();
   const { mode } = useLook();
   const ready = !!store || status === 'failed';
-  const [invite, setInvite] = useState(askToInstall);
+  const [invite, setInvite] = useState(showWelcome);
   const started = !!store?.profile;
   useEffect(() => { if (started) keepData(); }, [started]);
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
@@ -55,7 +55,7 @@ function Pages() {
       </View>
     );
   }
-  if (invite && !started) return <InstallPage onSkip={() => setInvite(false)} />;
+  if (invite && !started) return <WelcomePage onSkip={() => setInvite(false)} />;
   // The window handles its own look and movement, so this only sets the pace and the swipe down to close.
   const first = !store.profile; // setting up for the first time, there is no page behind
   const window: StackNavigationOptions = first ? { cardStyle: { backgroundColor: c.ground } } : {
