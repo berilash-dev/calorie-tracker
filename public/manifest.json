@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Calorie Tracker",
+  "short_name": "Calories",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#F9FAFC",
+  "background_color": "#F9FAFC",
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

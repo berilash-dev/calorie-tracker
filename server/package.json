@@ -1,0 +1,16 @@
+{
+  "name": "calorie-app-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "wrangler types",
+    "typecheck": "wrangler types && tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "deploy": "wrangler deploy",
+    "compare": "wrangler dev -c wrangler.compare.jsonc --port 8790"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "wrangler": "^4.173.1"
+  }
+}

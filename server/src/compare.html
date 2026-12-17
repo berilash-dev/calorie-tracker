@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Compare food scanners</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#24131b;font:16px/1.5 system-ui,sans-serif}
+header{background:#6a1b3d;color:#fff;padding:28px 20px}
+main,header>div{max-width:1000px;margin:auto}main{padding:20px}
+h1{font-size:32px;line-height:1.1;margin:0 0 8px}h2{font-size:22px;margin:32px 0 10px}h3{font-size:18px;margin:0 0 6px}
+header p{margin:0 0 18px;color:#f0d9e2;max-width:65ch}
+label.pick{display:inline-flex;align-items:center;min-height:52px;padding:0 22px;border-radius:12px;background:#fff;color:#6a1b3d;font-weight:700;cursor:pointer}
+label.pick:focus-within{outline:3px solid #f0d9e2;outline-offset:3px}label.pick.busy{opacity:.6;pointer-events:none}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #d9ccd2}td:not(:first-child),th:not(:first-child){text-align:right}
+.photo{display:grid;grid-template-columns:200px 1fr 1fr;gap:20px;padding:22px 0;border-bottom:1px solid #d9ccd2}
+.photo img{width:100%;border-radius:10px;display:block}
+.food{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.food input{width:22px;height:22px;accent-color:#b3261e;flex:none}
+.food:has(:checked) span{text-decoration:line-through;color:#b3261e}
+.missed{display:flex;align-items:center;gap:8px;margin-top:8px}.missed button{width:44px;height:44px;border:1px solid #d9ccd2;border-radius:10px;background:#f7f2f4;font-size:20px;cursor:pointer}
+.soft{color:#6b5661;font-size:15px}.error{color:#b3261e}
+@media(max-width:700px){.photo{grid-template-columns:1fr 1fr}.photo img{grid-column:1/-1;max-height:240px;object-fit:cover}table{font-size:14px}}
+</style></head><body>
+<header><div><h1>Which AI sees your food best?</h1>
+<p>Choose 10 to 20 photos of real meals. Both AIs look at each one. Then tick every food that's wrong, and count the ones they missed.</p>
+<label class="pick" id="pick"><span id="pickText">Choose meal photos</span><input type="file" id="files" accept="image/*" multiple></label></div></header>
+<main><section id="score" hidden><h2>Score so far</h2><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+<p class="soft">The score is the share of foods it got right, counting wrong and missed foods against it. Marks are lost if you close or reload this page.</p></section>
+<section id="photos"><p class="soft" id="empty">Your photos will appear here. They're sent to Cloudflare's AI, which doesn't keep them, and this page doesn't save them.</p></section></main>
+<script>
+const S = "%SETTINGS%";
+const results = []; // { model, items, wrong:Set, missed, ms, neurons, error }
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+function score() {
+  $('score').hidden = !results.length;
+  $('head').replaceChildren(el('th', '', ''), ...S.models.map((m) => el('th', '', m.label)));
+  const sum = S.models.map((m) => {
+    const all = results.filter((r) => r.model === m.key), ok = all.filter((r) => !r.error);
+    const right = ok.reduce((n, r) => n + r.items.length - r.wrong.size, 0), wrong = ok.reduce((n, r) => n + r.wrong.size, 0), missed = ok.reduce((n, r) => n + r.missed, 0);
+    const used = ok.filter((r) => r.neurons), avg = (list, k) => (list.length ? list.reduce((n, r) => n + r[k], 0) / list.length : null);
+    const n = avg(used, 'neurons'), ms = avg(ok, 'ms'), total = right + wrong + missed;
+    return { score: total ? Math.round((right / total) * 100) + '%' : '-', right, wrong, missed, failed: all.length - ok.length, time: ms === null ? '-' : (ms / 1000).toFixed(1) + ' s', day: n ? 'about ' + Math.floor(S.free / n) : '-' };
+  });
+  const names = { score: 'Score', right: 'Foods right', wrong: 'Foods wrong', missed: 'Foods missed', failed: 'Scans that failed', time: 'Average time', day: 'Free scans a day' };
+  $('rows').replaceChildren(...Object.entries(names).map(([k, name]) => { const tr = el('tr'); tr.append(el('td', '', name), ...sum.map((s) => el('td', '', String(s[k])))); return tr; }));
+}
+
+function show(box, label, r) {
+  box.replaceChildren(el('h3', '', label));
+  if (r.error) return box.append(el('p', 'error', "This scan didn't work: " + r.error));
+  if (!r.items.length) box.append(el('p', 'soft', 'Saw no food.'));
+  r.items.forEach((f, i) => {
+    const row = el('label', 'food'), tick = el('input');
+    tick.type = 'checkbox'; tick.setAttribute('aria-label', f.name + ' is wrong');
+    tick.onchange = () => { tick.checked ? r.wrong.add(i) : r.wrong.delete(i); score(); };
+    row.append(tick, el('span', '', f.name + ' (' + Math.round(f.kcal) + ' cal per 100 g)')); box.append(row);
+  });
+  const line = el('div', 'missed'), count = el('strong', '', '0');
+  const step = (d, sign) => { const b = el('button', '', sign); b.type = 'button'; b.setAttribute('aria-label', (d > 0 ? 'One more' : 'One fewer') + ' food missed by ' + label); b.onclick = () => { r.missed = Math.max(0, r.missed + d); count.textContent = r.missed; score(); }; return b; };
+  line.append(el('span', '', 'Missed'), step(-1, '\u2212'), count, step(1, '+')); box.append(line);
+}
+
+// Same size and quality as the app sends.
+async function shrink(file) {
+  const img = await createImageBitmap(file), k = Math.min(1, 1024 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.7);
+}
+
+$('files').onchange = async (e) => {
+  const files = [...e.target.files].slice(0, 20); e.target.value = '';
+  if (!files.length) return;
+  $('empty')?.remove(); $('pick').classList.add('busy'); $('files').disabled = true;
+  for (const [i, file] of files.entries()) {
+    $('pickText').textContent = 'Scanning ' + (i + 1) + ' of ' + files.length;
+    const row = el('div', 'photo'); $('photos').append(row);
+    let image;
+    try { image = await shrink(file); } catch { row.append(el('p', 'error', file.name + " couldn't be opened. Try a JPEG or PNG.")); continue; }
+    const pic = el('img'); pic.src = image; pic.alt = 'Meal ' + (i + 1); row.append(pic);
+    const boxes = S.models.map((m) => { const b = el('div'); b.append(el('h3', '', m.label), el('p', 'soft', 'Looking')); row.append(b); return b; });
+    await Promise.all(S.models.map(async (m, j) => {
+      const r = { model: m.key, items: [], wrong: new Set(), missed: 0 };
+      try {
+        const res = await fetch('/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: m.key, image }) });
+        Object.assign(r, await res.json());
+      } catch { r.error = 'no connection'; }
+      results.push(r); show(boxes[j], m.label, r); score();
+    }));
+  }
+  $('pickText').textContent = 'Add more photos'; $('pick').classList.remove('busy'); $('files').disabled = false;
+};
+</script></body></html>

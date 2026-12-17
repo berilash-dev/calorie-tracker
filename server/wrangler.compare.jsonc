@@ -1,0 +1,8 @@
+{
+  // Only for the comparison page on this computer. Never publish this one.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "calorie-app-compare-local",
+  "main": "src/compare.ts",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI", "remote": true }
+}

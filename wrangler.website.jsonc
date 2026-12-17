@@ -1,0 +1,7 @@
+{
+  "$schema": "server/node_modules/wrangler/config-schema.json",
+  // The website version of the app, for iPhones. `npm run website` builds it and puts it online.
+  "name": "calorie-tracker",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "dist", "not_found_handling": "single-page-application" }
+}
